@@ -1,0 +1,133 @@
+/* obs-report.css: the shared style of the pipeline's HTML reports.
+   https://github.com/echo-observatory/obs-report-style (see its README for the page shape).
+   Light only. Fonts are embedded at the end of the file, so pages read the same on macOS, Windows and Linux. */
+
+:root {
+	--serif: "Report Serif", Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif;
+	--sans: "Report Sans", Inter, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+	--mono: ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace;
+	--text: #1a1a1a;
+	--text-2: #5a5a5a;
+	--bg: #fff;
+	--bg-2: #f6f6f4;
+	--rule: #d8d8d4;
+	--link: #0b57d0;
+	--mark: #ffdd33;
+	--measure: 70ch; /* line length of prose: 45 to 90 characters */
+	--sidebar: 15rem;
+	color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { font-size: 19px; -webkit-text-size-adjust: 100%; }
+@media (max-width: 48rem) { html { font-size: 17px; } }
+
+body {
+	margin: 0;
+	padding: 0 1.5rem 3rem;
+	font-family: var(--serif);
+	font-kerning: normal;
+	line-height: 1.52; /* the highlight (1.216em) + its padding (2 × 0.05em) + the gap between highlights (0.2em) */
+	color: var(--text);
+	background: var(--bg);
+	-webkit-hyphens: auto;
+	hyphens: auto;
+}
+
+/* Layout: header (links to other pages), aside (outline), main (content). */
+@media (min-width: 60rem) {
+	body:has(> aside) {
+		display: grid;
+		grid-template-columns: var(--sidebar) minmax(0, 1fr);
+		grid-template-areas: "aside header" "aside main";
+		grid-template-rows: auto 1fr;
+		column-gap: 2.5rem;
+	}
+	body > header { grid-area: header; }
+	body > main { grid-area: main; }
+	body > aside {
+		grid-area: aside;
+		position: sticky;
+		top: 0;
+		align-self: start;
+		max-height: 100vh;
+		overflow-y: auto;
+		border-right: 1px solid var(--rule);
+	}
+}
+main { min-width: 0; }
+
+header { font: 0.8rem/1.4 var(--sans); padding-top: 1rem; }
+header a + a::before { content: "·"; margin: 0 0.5em; color: var(--text-2); }
+
+aside { font: 0.78rem/1.35 var(--sans); padding: 1.2rem 0.5rem 1rem 0; border-bottom: 1px solid var(--rule); }
+@media (min-width: 60rem) { aside { border-bottom: none; } }
+aside ul { list-style: none; margin: 0; padding: 0; }
+aside ul ul { padding-left: 0.9rem; }
+aside a { display: block; padding: 0.15rem 0; color: var(--text-2); text-decoration: none; }
+aside a:hover { color: var(--link); }
+
+/* Prose */
+main :is(p, li, dd, dt, h1, h3, h4, summary, blockquote) { max-width: var(--measure); }
+p { margin: 0.6em 0; }
+ul, ol { padding-left: 1.4em; }
+li { margin: 0.25em 0; }
+h1, h2, h3, h4 { line-height: 1.2; -webkit-hyphens: manual; hyphens: manual; font-weight: 700; }
+h1 { font-size: 1.7rem; margin: 1.2rem 0 0.4rem; }
+h2 { font-size: 1.3rem; margin: 2.2rem 0 0.5rem; padding-bottom: 0.2rem; border-bottom: 1px solid var(--rule); }
+h3 { font-size: 1.05rem; margin: 1.6rem 0 0.4rem; }
+h4 { font-size: 1rem; margin: 1.2rem 0 0.3rem; }
+a { color: var(--link); text-underline-offset: 0.15em; }
+small, figcaption, summary, dt { font-family: var(--sans); font-size: 0.8rem; }
+dt { color: var(--text-2); margin-top: 0.5em; }
+dd { margin: 0 0 0.5em; }
+code, kbd, samp, pre { font-family: var(--mono); font-size: 0.85em; }
+code { background: var(--bg-2); padding: 0.05em 0.25em; border-radius: 0.2em; }
+pre { background: var(--bg-2); padding: 0.7rem 0.9rem; border-radius: 0.3rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+pre code { background: none; padding: 0; }
+blockquote { margin: 1rem 0; padding: 0 0 0 1rem; border-left: 3px solid var(--rule); color: var(--text-2); }
+hr { border: none; border-top: 1px solid var(--rule); margin: 2rem 0; }
+img, svg { max-width: 100%; height: auto; }
+article { max-width: calc(var(--measure) + 2.4rem); background: var(--bg-2); border-radius: 0.3rem; padding: 0.2rem 1.2rem; margin: 1rem 0; }
+
+/* Highlights: dark text on a light colour; two highlights are as far apart across as down. */
+mark {
+	color: inherit;
+	background: var(--mark);
+	padding: 0.05em 0.1em;
+	border-radius: 0.2em;
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+mark + mark { margin-left: 0.2em; }
+
+/* Tables: compact sans with tabular figures; a table scrolls inside its figure, down and across. */
+figure { margin: 0.6rem 0 1.4rem; max-width: 100%; width: fit-content; max-height: 85vh; overflow: auto; border: 1px solid var(--rule); border-radius: 0.3rem; }
+table { border-collapse: collapse; font: 0.78rem/1.35 var(--sans); font-variant-numeric: tabular-nums; -webkit-hyphens: manual; hyphens: manual; }
+th, td { padding: 0.3rem 0.6rem; border-bottom: 1px solid var(--rule); vertical-align: top; text-align: left; }
+tr:last-child > * { border-bottom: none; }
+th { white-space: nowrap; font-weight: 600; }
+thead th { position: sticky; top: 0; z-index: 1; background: var(--bg-2); box-shadow: 0 1px 0 var(--rule); }
+tbody tr:hover { background: var(--bg-2); }
+td:not(.num) { min-width: 22ch; } /* text cells wrap no narrower than this; wider tables scroll */
+.num { text-align: right; white-space: nowrap; }
+
+/* Sorting: a click on a column name of a table.sortable (obs-report.js). */
+.sortable thead th { cursor: pointer; -webkit-user-select: none; user-select: none; }
+.sortable thead th::after { content: " ↑↓"; color: var(--rule); letter-spacing: -0.15em; }
+.sortable thead th[aria-sort="ascending"]::after { content: " ↑"; color: inherit; }
+.sortable thead th[aria-sort="descending"]::after { content: " ↓"; color: inherit; }
+.sortable thead th.no-sort { cursor: auto; }
+.sortable thead th.no-sort::after { content: none; }
+
+/* Folding: <details> around a table or a block folds it under its summary. */
+details { margin: 0.4rem 0; }
+summary { cursor: pointer; color: var(--text-2); }
+details > figure { margin-top: 0.3rem; }
+
+@media print {
+	body { display: block; padding: 0; }
+	aside { display: none; }
+	figure { max-height: none; overflow: visible; }
+	thead th { position: static; }
+}

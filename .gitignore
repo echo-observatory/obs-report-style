@@ -12,3 +12,6 @@ venv/
 
 # OS
 .DS_Store
+demo/
+shots/
+__pycache__/
