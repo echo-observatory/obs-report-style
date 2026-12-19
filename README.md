@@ -91,7 +91,7 @@ The version is in the file names, so tools pinned to different versions can shar
 - **The fonts are embedded** in the stylesheet, so no page depends on the fonts a computer has. They are embedded as data, not linked as files, because Firefox refuses fonts linked from another folder of a page opened from disk.
 - **Charter's vertical metrics were fixed.** The webfont's three sets of vertical metrics disagreed (two had the descender's sign wrong), and macOS, Windows and Linux each read a different set. `scripts/fix_charter_metrics.py` made all three 980 up and 236 down, with no line gap. A line box is now 1.216em everywhere, and the line spacing, 1.52, is derived from it: the highlight (1.216em), its padding (2 × 0.05em), and the gap between highlights (0.2em), which is also the gap between two highlights side by side.
 - **What still depends on the computer:** code, in the system's monospace font; characters the fonts lack (≤, →, €), drawn from a system font; and the slight extra gap a highlight gets when it follows another with words between them (`mark + mark` can't tell).
-- **The Render workflow** renders the demo on Linux, Windows and macOS, in Chromium, Firefox and WebKit. It checks that the fonts load, that a highlight is 1.216em tall, and that a link opens a folded table, and keeps screenshots as an artifact.
+- **The Render workflow** renders the demo on Linux, Windows and macOS, in Chromium, Firefox and WebKit. It checks that the fonts load, that a highlight is 1.216em tall (to within 2px: browsers round line boxes to whole pixels, and Firefox on macOS rounds the ascent and the descent apart, which makes a line one pixel taller there), and that a link opens a folded table, and keeps screenshots as an artifact.
 
 ## Setup and tests
 

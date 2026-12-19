@@ -1,7 +1,8 @@
 """Render the demo in each browser Playwright has, check what must hold on every platform, save screenshots.
 
 python scripts/render.py DEMO_FOLDER SHOTS_FOLDER [browser ...]   (default: chromium firefox webkit; "chrome" uses the installed Chrome)
-Exits 1 when a check fails: the fonts load, a highlight is as tall as the line spacing assumes, a link opens a folded table.
+Exits 1 when a check fails: the fonts load, a highlight is as tall as the line spacing assumes
+(to the browser's rounding to whole pixels), a link opens a folded table.
 """
 
 import platform
@@ -23,7 +24,7 @@ MEASURE = """() => {
   const m = document.querySelector('p > mark.seg0');
   const size = parseFloat(getComputedStyle(m).fontSize);
   const pad = parseFloat(getComputedStyle(m).paddingTop) + parseFloat(getComputedStyle(m).paddingBottom);
-  return {fonts, highlight_em: (m.getClientRects()[0].height - pad) / size,
+  return {fonts, size, highlight_px: m.getClientRects()[0].height - pad,
           family: getComputedStyle(document.body).fontFamily};
 }"""
 
@@ -39,13 +40,17 @@ with sync_playwright() as p:
         page.evaluate("document.fonts.ready")
         result = page.evaluate(MEASURE)
         missing = [f for f, ok in result["fonts"] if not ok]
-        ratio = result["highlight_em"]
-        print(f"{system} {name} {browser.version}: highlight {ratio:.3f} em, fonts missing: {missing or 'none'}")
+        height, size = result["highlight_px"], result["size"]
+        print(f"{system} {name} {browser.version}: highlight {height:.1f}px at {size:.0f}px ({height / size:.3f} em), "
+              f"fonts missing: {missing or 'none'}")
         if missing:
             failed.append(f"{name}: fonts not loaded: {missing}")
-        if abs(ratio - 1.216) > 0.02:
-            failed.append(f"{name}: a highlight is {ratio:.3f} em tall, not 1.216")
+        # 1.216em, give or take the browser's rounding to whole pixels (Firefox on macOS rounds ascent and descent apart).
+        if abs(height - 1.216 * size) > 2:
+            failed.append(f"{name}: a highlight is {height:.1f}px tall, not 1.216em ({1.216 * size:.1f}px)")
         page.screenshot(path=shots / f"{system}-{name}-top.png")
+        page.evaluate("document.getElementById('text').scrollIntoView()")
+        page.screenshot(path=shots / f"{system}-{name}-highlights.png")
         page.evaluate("document.getElementById('actors').scrollIntoView()")
         page.screenshot(path=shots / f"{system}-{name}-table.png")
         # A link into a folded table opens it.
