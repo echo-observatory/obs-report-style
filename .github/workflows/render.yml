@@ -1,0 +1,41 @@
+name: Render
+
+# Renders the demo on Linux, Windows and macOS, in Chromium, Firefox and WebKit:
+# the fonts must load and a highlight must be as tall as the line spacing assumes, everywhere.
+# The screenshots are kept as an artifact, to look at.
+
+on:
+  pull_request:
+    paths: ["src/**", "scripts/**", ".github/workflows/render.yml"]
+  workflow_dispatch:
+
+jobs:
+  render:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+
+      - name: Install the locked environment and the browsers
+        run: |
+          uv sync --frozen
+          uv run --with playwright==1.66.1 python -m playwright install --with-deps chromium firefox webkit
+
+      - name: Write the demo
+        run: uv run python scripts/demo.py demo
+
+      - name: Render and check
+        run: uv run --with playwright==1.66.1 python scripts/render.py demo shots
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: shots-${{ matrix.os }}
+          path: shots/

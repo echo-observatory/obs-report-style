@@ -2,7 +2,8 @@
 
 ## About this repo
 
-TODO: one or two sentences on what this repo is and where it sits in the pipeline.
+The shared style of the pipeline's HTML reports: a stylesheet with its fonts embedded, and a script, which every tool that writes a report writes next to it.
+The demo uses invented content, never text from a corpus.
 
 ## Pipeline context
 

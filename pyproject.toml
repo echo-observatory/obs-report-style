@@ -1,0 +1,23 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "obs-report-style"
+version = "1.0.0"
+description = "Shared stylesheet, fonts and script for the pipeline's HTML reports"
+readme = "README.md"
+requires-python = ">=3.12"
+authors = [{ name = "DTU RSO Observatory" }]
+dependencies = []
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/obs_report_style"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
